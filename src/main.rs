@@ -8,7 +8,6 @@ fn main() {
     let mut e_num: i32 = 12;
 
     'main_loop: loop {
-        //TODO create the random number here below
         let v1: i32 = rand::thread_rng().gen_range(s_num..=e_num);
         let v2: i32 = rand::thread_rng().gen_range(s_num..=e_num);
         let c_answer: i32 = v1 * v2;
@@ -59,3 +58,5 @@ fn main() {
     }
     println!("Main loop ends here...");
 }
+
+//TODO make a new function or menu to change the operator and the s_num and e_num
