@@ -1,4 +1,4 @@
-use std::io;
+use std::io::{self, Write};
 use rand::Rng;
 use std::process;
 
@@ -30,6 +30,10 @@ fn main() {
 
             // make a mutable input var and reset it to string new
             let mut answer = String::new();
+
+            // print '>' and flush
+            print!("> ");
+            io::Write::flush(&mut io::stdout()).unwrap();
 
             // read input and put it to input var
             io::stdin()
