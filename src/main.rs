@@ -17,11 +17,9 @@ fn main() {
     // the main loop
     //'main_loop: loop {..}
     loop {
-        // TODO: solve the "cannot sample empty range (.../rng.rs:134:9)" error, where the "end"
-        // value smaller than the "start" value
         let v1: i32 = rand::thread_rng().gen_range(s_num..=e_num);
         let v2: i32 = rand::thread_rng().gen_range(s_num..=e_num);
-        let c_answer: i32 = op.apply(&v1, &v2); // correct answer
+        let c_answer: i32 = op.apply(v1, v2); // correct answer
 
         // show the question
         println!("{v1} {} {v2} = ...", op.symbol());
@@ -90,7 +88,7 @@ enum Operator {
 }
 
 impl Operator {
-    fn apply (&self, a: &i32, b: &i32) -> i32 {
+    fn apply (&self, a: i32, b: i32) -> i32 {
         match self {
             Operator::Add => a + b,
             Operator::Sub => a - b,
@@ -134,7 +132,7 @@ fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut 
         match split_string[i] {
             "q" | "quit" | "exit" => {
                 process::exit(0);
-                // i += 1; useless...
+                // i += 1; unreachable...
             }
             "h" | "help" => {
                 print_help();
@@ -145,7 +143,14 @@ fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut 
                     Some(&"s") | Some(&"start") => {
                         if let Some(n) = split_string.get(i+2) {
                             if let Ok(nn) = n.parse::<i32>() {
-                                *s_num = nn;
+                                if nn <= *e_num {
+                                    *s_num = nn;
+                                } else {
+                                    println!("Start value cannot be bigger! (e_num: {})", e_num);
+                                    *s_num = *e_num;
+                                    *e_num = nn;
+                                    println!("Swapped. (s: {}, e: {})", s_num, e_num);
+                                }
                                 i += 3;
                             }
                         }
@@ -153,7 +158,14 @@ fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut 
                     Some(&"e") | Some(&"end") => {
                         if let Some(n) = split_string.get(i+2) {
                             if let Ok(nn) = n.parse::<i32>() {
-                                *e_num = nn;
+                                if nn >= *s_num {
+                                    *e_num = nn;
+                                } else {
+                                    println!("End value cannot be smaller! (s_num: {})", s_num);
+                                    *e_num = *s_num;
+                                    *s_num = nn;
+                                    println!("Swapped. (s: {}, e: {})", s_num, e_num);
+                                }
                                 i += 3;
                             }
                         }
@@ -161,16 +173,16 @@ fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut 
                     Some(&"o") | Some(&"op") | Some(&"operator") => {
                         if let Some(o) = split_string.get(i+2) {
                             // idk is it better to to deref the `o` or double reference in the arm
-                            match o {
-                                &"+" | &"add" | &"addition" => {
+                            match *o {
+                                "+" | "add" | "addition" => {
                                     *op = Operator::Add;
                                     i += 3;
                                 }
-                                &"-" | &"minus" | &"sub" | &"subtraction" => {
+                                "-" | "minus" | "sub" | "subtraction" => {
                                     *op = Operator::Sub;
                                     i += 3;
                                 }
-                                &"*" | &"mul" | &"multiplication"=> {
+                                "*" | "mul" | "multiplication"=> {
                                     *op = Operator::Mul;
                                     i += 3;
                                 }
