@@ -1,4 +1,4 @@
-use std::io::{self, Write};
+use std::io;
 use rand::Rng;
 use std::process;
 
@@ -48,7 +48,7 @@ fn main() {
             // fn check_enum() {}
             // enum answer_type {Num(i32), Comm(String), Skip,}
 
-            if check_answer == "s".to_owned() {
+            if check_answer == "s" {
                 println!("Skipped. ({c_answer})");
                 break
             }
@@ -126,7 +126,7 @@ commands:
 // TODO: make a new function or menu to change the operator and the s_num and e_num. (in progress...)
 // make a change menu isn't done yet, where we just type `c`.
 // for now, not using enum, use the result of this func (String) then check in the main func.
-fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut Operator) -> String {
+fn check_answer(string: &mut str, s_num: &mut i32, e_num: &mut i32, op: &mut Operator) -> String {
     let lowered = string.to_ascii_lowercase(); // use ascii because it only lower a-z
     let split_string: Vec<&str> = lowered.split_whitespace().collect();
     //println!("{:?}", split_string);
@@ -145,8 +145,8 @@ fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut 
             "c" | "change" => {
                 match split_string.get(i+1) {
                     Some(&"s") | Some(&"start") => {
-                        if let Some(n) = split_string.get(i+2) {
-                            if let Ok(nn) = n.parse::<i32>() {
+                        if let Some(n) = split_string.get(i+2)
+                            && let Ok(nn) = n.parse::<i32>() {
                                 if nn <= *e_num {
                                     *s_num = nn;
                                 } else {
@@ -156,12 +156,11 @@ fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut 
                                     println!("Swapped. (s: {}, e: {})", s_num, e_num);
                                 }
                                 i += 3;
-                            }
                         }
                     },
                     Some(&"e") | Some(&"end") => {
-                        if let Some(n) = split_string.get(i+2) {
-                            if let Ok(nn) = n.parse::<i32>() {
+                        if let Some(n) = split_string.get(i+2)
+                            && let Ok(nn) = n.parse::<i32>() {
                                 if nn >= *s_num {
                                     *e_num = nn;
                                 } else {
@@ -171,7 +170,6 @@ fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut 
                                     println!("Swapped. (s: {}, e: {})", s_num, e_num);
                                 }
                                 i += 3;
-                            }
                         }
                     },
                     Some(&"o") | Some(&"op") | Some(&"operator") => {
@@ -203,5 +201,5 @@ fn check_answer(string: &mut String, s_num: &mut i32, e_num: &mut i32, op: &mut 
             _ => i += 1,
         }
     }
-    return "".to_owned();
+    "".to_owned()
 }
