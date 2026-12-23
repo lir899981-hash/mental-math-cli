@@ -17,12 +17,15 @@ fn main() {
     // the main loop
     //'main_loop: loop {..}
     loop {
-        let v1: i32 = rand::thread_rng().gen_range(s_num..=e_num);
-        let v2: i32 = rand::thread_rng().gen_range(s_num..=e_num);
+        let mut v1: i32 = rand::thread_rng().gen_range(s_num..=e_num);
+        let mut v2: i32 = rand::thread_rng().gen_range(s_num..=e_num);
         let c_answer: i32 = op.apply(v1, v2); // correct answer
 
+        // show the current setting
+        print_setting(s_num, e_num, &op);
+
         // show the question
-        println!("{v1} {} {v2} = ...", op.symbol());
+        print_question(v1, v2, &op);
 
         // loop the checking answer
         //'answering: loop {..}
@@ -42,7 +45,7 @@ fn main() {
 
             // TODO: check if the answer is num or not using the function (the todo at the bottom), if not it will check the and do based on the
             // answer, eg. if the answer is "q", it would quit. (in progress...)
-            let check_answer: String = check_answer(&mut answer, &mut s_num, &mut e_num, &mut op);
+            let check_answer: String = check_answer(&mut answer, &mut s_num, &mut e_num, &mut op, &mut v1, &mut v2);
 
             // TODO: (opt) use an enum to for the check_answer return and check here (maybe use new function like example below)
             // fn check_enum() {}
@@ -111,22 +114,34 @@ impl Operator {
 // TODO: (opt) add a messege caller/printer/echoer (maybe func) where it said like usual ("Wrong.", "Correct!",
 // "Skipped. (x)") but with a guy like (e.g. "tutor: Correct!")
 
+fn print_question(n1: i32, n2: i32, op: &Operator) {
+    println!("{n1} {} {n2}", op.symbol());
+}
+
+fn print_setting(s_num: i32, e_num: i32, op: &Operator) {
+    println!("\
+setting: 
+  s_num : {s_num}
+  e_num : {e_num}
+  op    : {}", op.symbol());
+}
+
 fn print_help() {
     // TODO: (opt) Add long and short option
     println!("\
 commands:
   h, help            - help (show this message)
   q, quit            - quit
-  c, change          - change
   c <s/e/o> <NUM/OP> - change [s]tart (random from) NUM or [e]nd (random to) NUM,
                        change [o]perator to OP (+,-,*,)
-  s, skip            - skip question");
+  s, skip            - skip question
+  i <s/q>            - show current [s]etting or [q]uestion");
 }
 
 // TODO: make a new function or menu to change the operator and the s_num and e_num. (in progress...)
 // make a change menu isn't done yet, where we just type `c`.
 // for now, not using enum, use the result of this func (String) then check in the main func.
-fn check_answer(string: &mut str, s_num: &mut i32, e_num: &mut i32, op: &mut Operator) -> String {
+fn check_answer(string: &mut str, s_num: &mut i32, e_num: &mut i32, op: &mut Operator, n1: &mut i32, n2: &mut i32) -> String {
     let lowered = string.to_ascii_lowercase(); // use ascii because it only lower a-z
     let split_string: Vec<&str> = lowered.split_whitespace().collect();
     //println!("{:?}", split_string);
@@ -197,6 +212,21 @@ fn check_answer(string: &mut str, s_num: &mut i32, e_num: &mut i32, op: &mut Ope
             }
             "s" | "skip" => {
                 return "s".to_owned();
+            }
+            "i" | "info" => {
+                if let Some(c) = split_string.get(i+1) {
+                    match *c {
+                        "s" | "setting" => {
+                            print_setting(*s_num, *e_num, op);
+                            i += 2;
+                        }
+                        "q" | "question" => {
+                            print_question(*n1, *n2, op);
+                            i += 2;
+                        }
+                        _ => i += 1,
+                    }
+                }
             }
             _ => i += 1,
         }
